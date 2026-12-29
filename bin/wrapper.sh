@@ -6,6 +6,9 @@ PATH="/sbin:/bin:/usr/sbin:/usr/bin:$LBHOMEDIR/bin:$LBHOMEDIR/sbin"
 ENVIRONMENT=$(cat /etc/environment)
 export $ENVIRONMENT
 
+# rpi-lgpio (Debian 12 and later) creates a pipe in this folder
+export LG_WD=$LBPDATA/${PLUGINNAME}
+
 # Logfile
 . $LBHOMEDIR/libs/bashlib/loxberry_log.sh
 PACKAGE=${PLUGINNAME}
