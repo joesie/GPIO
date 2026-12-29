@@ -4,6 +4,7 @@ from Channel import Channel, OutputChannel
 import socket
 import time
 import json
+import os
 import paho.mqtt.client as mqtt
 
 
@@ -37,6 +38,22 @@ class MqttClient():
     ##
     def createMqttConfig(self, configfile):    
 
+        # LoxBerry 3 and later: MQTT is part of the system, its settings are in general.json
+        try:
+            generalfile = os.path.join(os.path.dirname(configfile), '..', '..', 'config', 'system', 'general.json')
+            with open(generalfile) as json_general_file:
+                mqtt_settings = json.load(json_general_file).get('Mqtt')
+            if mqtt_settings and mqtt_settings.get('Brokerhost'):
+                return {
+                    'username': mqtt_settings.get('Brokeruser'),
+                    'password': mqtt_settings.get('Brokerpass'),
+                    'address': mqtt_settings['Brokerhost'],
+                    'port': int(mqtt_settings.get('Brokerport') or MqttClient.MQTT_DEFAULT_PORT)
+                }
+        except Exception as e:
+            self._LOGGER.exception(str(e))
+
+        # LoxBerry 2: settings of the MQTT Gateway plugin
         try:
             mqttconf = None
             with open(configfile) as json_plugindatabase_file:
@@ -173,7 +190,14 @@ class MqttClient():
         self.client.on_message = self.on_messageCallback
         self.client.username_pw_set(mqttconf['username'], mqttconf['password'])
         self.client.will_set(MqttClient.MQTT_RESPONSE_STATE+'status', 'Offline', qos=0, retain=True)
-        self.client.connect(mqttconf['address'], mqttconf['port'], 60)
+        # The broker may start later than this plugin
+        while True:
+            try:
+                self.client.connect(mqttconf['address'], mqttconf['port'], 60)
+                break
+            except OSError as e:
+                _LOGGER.warning("MQTT broker not reachable, next try in 10 seconds: " + str(e))
+                time.sleep(10)
 
         mqtt_heatbeatThread = threading.Thread(target=self.mqtt_heatbeat, args=(1,))
         mqtt_heatbeatThread.start()
