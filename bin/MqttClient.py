@@ -107,6 +107,7 @@ class MqttClient():
         self._LOGGER.debug("Subscribe topic: " + MqttClient.MQTT_TOPIC_OUTPUT + "#")
         client.subscribe(MqttClient.MQTT_TOPIC_PWM + "#")
         self._LOGGER.debug("Subscribe topic: " + MqttClient.MQTT_TOPIC_PWM + "#")
+        Channel.resendChannelStates()
 
 
     def on_messageCallback(self, client, userdata, msg):

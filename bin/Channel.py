@@ -14,6 +14,8 @@ class Channel:
     _LOGGER = None
     client = None
     pin = None
+    lastValue = None
+    lastTime = None
 
     def __init__(self, _LOGGER, client, pin):
         self._LOGGER = _LOGGER
@@ -24,8 +26,11 @@ class Channel:
     ##
     # send MQTT response for given value
     ##
-    def send_mqtt_pin_value(self, value):
-        now = datetime.now()
+    def send_mqtt_pin_value(self, value, now = None):
+        if now is None:
+            now = datetime.now()
+        self.lastValue = value
+        self.lastTime = now
         if(value):
             self.client.publish(MQTT_RESPONSE_STATE + str(self.pin) + "/state" , "1", retain = True)
             self.client.publish(MQTT_RESPONSE_STATE + str(self.pin) + "/stateText" , "ON", retain = True)
@@ -84,6 +89,15 @@ class Channel:
 
         for channel in Channel.outputChannels:
             channel.sendState()    
+
+    #####
+    # send the last state of all channels again. Messages are lost while the broker is not reachable
+    #####
+    @staticmethod
+    def resendChannelStates():
+        for channel in Channel.inputChannels + Channel.outputChannels:
+            if channel.lastTime is not None:
+                channel.send_mqtt_pin_value(channel.lastValue, channel.lastTime)
 
 
 
