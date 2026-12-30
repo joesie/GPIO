@@ -53,19 +53,26 @@ class Channel:
                 # configure inputs
                 inputs = gpio['inputs']
                 for i in range(0, int(inputs['count'])):
-                    key = "channel_{}".format(i)
-                    channel = inputs[key]
-                    Channel.inputChannels.append( InputChannel(channel, _LOGGER, client) )
+                    Channel.addChannel(Channel.inputChannels, InputChannel, inputs, i, _LOGGER, client)
 
                 # configure outputs
                 outputs = gpio['outputs']
                 for i in range(0, int(outputs['count'])):
-                    key = "channel_{}".format(i)
-                    channel = outputs[key]
-                    Channel.outputChannels.append( OutputChannel(channel, _LOGGER, client) )
+                    Channel.addChannel(Channel.outputChannels, OutputChannel, outputs, i, _LOGGER, client)
                     
         except Exception as e:
             _LOGGER.exception(str(e))
+
+    #####
+    # set up one channel, an error must not stop the other channels
+    #####
+    @staticmethod
+    def addChannel(channels, channelClass, config, number, _LOGGER, client):
+        key = "channel_{}".format(number)
+        try:
+            channels.append( channelClass(config[key], _LOGGER, client) )
+        except Exception as e:
+            _LOGGER.exception("{} {} is not configured correctly and will be skipped: {}".format(channelClass.__name__, key, repr(e)))
 
     #####
     # send current pin state
