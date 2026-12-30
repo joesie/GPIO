@@ -141,6 +141,12 @@ class OutputChannel(Channel):
             _LOGGER.info("set Pin " + channel['pin'] + " as Output")
 
     ##
+    # send current state, an inverted output is on while the pin is low
+    ##
+    def sendState(self):
+        self.send_mqtt_pin_value(bool(GPIO.input(self.pin)) != self.isInverted)
+
+    ##
     #   handle output command
     ##
     def setOutput(self, value):
