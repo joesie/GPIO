@@ -145,19 +145,21 @@ class OutputChannel(Channel):
     ##
     def setOutput(self, value):
         if value == "ON" or value == "1" or value == "on" :
-            
-            if(self.isInverted == True):
-                GPIO.output(int(self.pin), GPIO.LOW)
-            else:       
-                GPIO.output(int(self.pin), GPIO.HIGH)
+            self.switchPin(True)
             self.send_mqtt_pin_value(1)
         if value == "OFF" or value == "0" or value == "off":
-            if(self.isInverted == True):
-                GPIO.output(int(self.pin), GPIO.HIGH)
-            else:       
-                GPIO.output(int(self.pin), GPIO.LOW)
-
+            self.switchPin(False)
             self.send_mqtt_pin_value(0)
+
+    ##
+    # switch the pin on or off. As long as PWM is running, only the duty cycle has an effect on the pin
+    ##
+    def switchPin(self, on):
+        high = (on != self.isInverted)
+        if self.isPwm == True:
+            self.setDutyCycle(100 if high else 0)
+        else:
+            GPIO.output(int(self.pin), GPIO.HIGH if high else GPIO.LOW)
 
     ##
     # set PWM Frequency 
