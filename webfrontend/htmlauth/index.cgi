@@ -112,9 +112,9 @@ if ( param('saveIoConfig') ) {
 			my $frequency = param("frequency$currentOutputCount");
 			$pcfg->{gpio}->{outputs}->{"channel_$currentOutputCount"}->{frequency} = "$frequency";
 
-			if(looks_like_number($frequency) eq ''){
+			if(!looks_like_number($frequency) || $frequency <= 0){
 				$messagetype = "error";
-				$errormessages{"outputs.frequency$currentOutputCount"} = "Eingabe $frequency ist keine Zahl";
+				$errormessages{"outputs.frequency$currentOutputCount"} = "Bitte eine Zahl größer als 0 eingeben";
 			}
 		}
 		
@@ -198,7 +198,7 @@ sub createInputOutputConfig{
 		my $conf_type= $pcfg->{gpio}->{"$_[1]"}->{"channel_$i"}->{type};
 		my $conf_frequency= $pcfg->{gpio}->{"$_[1]"}->{"channel_$i"}->{frequency};
 		if($conf_frequency eq ''){
-			$conf_frequency = 0;
+			$conf_frequency = 50;
 		}
 
 		my $type_digital_value = '';
