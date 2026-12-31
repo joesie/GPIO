@@ -110,7 +110,7 @@ class MqttClient():
 
 
     def on_messageCallback(self, client, userdata, msg):
-        mymsg = str(msg.payload.decode("utf-8"))
+        mymsg = msg.payload.decode("utf-8", "replace")
         mytopic = str(msg.topic)
         self._LOGGER.debug("Topic: " + mytopic + " with Payload: " + mymsg + "!")
 
@@ -174,7 +174,6 @@ class MqttClient():
     def disconnect(self):
         self.client.disconnect()   
         self.client.loop_stop() 
-        self.mqtt_heatbeat._stop()
 
     def __init__(self, configfile, _LOGGER):
         self._LOGGER = _LOGGER
@@ -199,7 +198,7 @@ class MqttClient():
                 _LOGGER.warning("MQTT broker not reachable, next try in 10 seconds: " + str(e))
                 time.sleep(10)
 
-        mqtt_heatbeatThread = threading.Thread(target=self.mqtt_heatbeat, args=(1,))
+        mqtt_heatbeatThread = threading.Thread(target=self.mqtt_heatbeat, args=(1,), daemon=True) # must not keep the process alive after an error
         mqtt_heatbeatThread.start()
 
 
