@@ -173,6 +173,11 @@ class OutputChannel(Channel):
 
     @staticmethod   
     def handle_setOutput(pin, value):
+        # numbers and true/false in a json are no strings
+        if value == 1:
+            value = "1"
+        elif value == 0:
+            value = "0"
         for channel in Channel.outputChannels:
             if(str(channel.pin) == str(pin)):
                 channel.setOutput(value)
